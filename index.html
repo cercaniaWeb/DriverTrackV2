@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveTrack – Gestión de Flotas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-white w-64 flex-shrink-0 border-r">
+            <div class="p-4 border-b">
+                <h1 class="text-xl font-bold text-blue-600 flex items-center">
+                    <i class="fas fa-car-side mr-2"></i> DriveTrack
+                </h1>
+                <p class="text-xs text-gray-500">Gestión de flotas</p>
+            </div>
+            <nav class="mt-4">
+                <div class="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider nav-section-title">
+                    Principal
+                </div>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item active-nav-item" data-view="dashboard">
+                    <i class="fas fa-tachometer-alt mr-3 nav-item-icon"></i> Dashboard
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item" data-view="vehiculos">
+                    <i class="fas fa-car mr-3 nav-item-icon"></i> Vehículos
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item" data-view="conductores">
+                    <i class="fas fa-users mr-3 nav-item-icon"></i> Conductores
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item" data-view="cuentas">
+                    <i class="fas fa-file-invoice-dollar mr-3 nav-item-icon"></i> Cuentas Semanales
+                </a>
+                <div class="px-4 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider nav-section-title">
+                    Alertas
+                </div>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item" data-view="notificaciones">
+                    <i class="fas fa-bell mr-3 nav-item-icon"></i> Notificaciones
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item" data-view="alertas">
+                    <i class="fas fa-clock mr-3 nav-item-icon"></i> Alertas Programadas
+                </a>
+                <div class="px-4 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider nav-section-title conductor-section">
+                    Mi cuenta
+                </div>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item conductor-section" data-view="mi-vehiculo">
+                    <i class="fas fa-car mr-3 nav-item-icon"></i> Mi Vehículo
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item conductor-section" data-view="mi-cuenta">
+                    <i class="fas fa-wallet mr-3 nav-item-icon"></i> Mi Cuenta Semanal
+                </a>
+                <div class="px-4 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider nav-section-title admin-section">
+                    Reportes
+                </div>
+                <a href="#" class="flex items-center px-4 py-3 text-sm font-medium nav-item admin-section" data-view="reportes">
+                    <i class="fas fa-chart-bar mr-3 nav-item-icon"></i> Generar Reportes
+                </a>
+            </nav>
+        </div>
+        <!-- Mobile overlay -->
+        <div class="overlay"></div>
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navbar -->
+            <header class="bg-white border-b flex items-center justify-between px-4 py-3 header">
+                <div class="flex items-center">
+                    <button id="sidebarToggle" class="md:hidden mr-4 text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 class="text-lg font-semibold text-gray-800" id="currentPageTitle">Dashboard</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle Button -->
+                    <button id="themeToggle" class="text-gray-600 hover:text-gray-900 relative">
+                        <i class="fas fa-moon text-xl theme-dark-icon"></i>
+                        <i class="fas fa-sun text-xl theme-light-icon"></i>
+                    </button>
+                    <!-- Role Toggle Button -->
+                    <button id="roleToggle" class="text-gray-600 hover:text-gray-900 relative">
+                        <i class="fas fa-user-shield text-xl admin-icon" title="Vista Administrador"></i>
+                        <i class="fas fa-user text-xl conductor-icon" title="Vista Conductor"></i>
+                    </button>
+                    <!-- Notification dropdown -->
+                    <div class="relative">
+                        <button id="notificationButton" class="text-gray-600 hover:text-gray-900 relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="notificationBadge" class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
+                        </button>
+                        <div id="notificationDropdown" class="notification-dropdown">
+                            <div class="p-4 border-b dropdown-header">
+                                <h3 class="font-semibold">Notificaciones</h3>
+                            </div>
+                            <div class="divide-y dropdown-content">
+                                <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center text-red-600 dark:text-red-400 mr-3">
+                                            <i class="fas fa-exclamation"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Vehículo ABC-123: Mantenimiento urgente (frenos).</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Alta</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center text-yellow-600 dark:text-yellow-400 mr-3">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Vehículo XYZ-789: Próximo servicio (cambio de aceite).</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Media</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 mr-3">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Nueva solicitud de deducción de Conductor1.</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Requiere revisión</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-3 border-t text-center dropdown-footer">
+                                <a href="#" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">Ver todas las notificaciones</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- User dropdown -->
+                    <div class="relative">
+                        <button id="userButton" class="flex items-center">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="h-8 w-8 rounded-full">
+                            <span class="ml-2 text-sm font-medium hidden md:inline">Admin</span>
+                            <i class="fas fa-chevron-down ml-1 text-xs hidden md:inline"></i>
+                        </button>
+                        <div id="userDropdown" class="user-dropdown">
+                            <a href="#" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100 dark:hover:bg-slate-700">
+                                <i class="fas fa-user mr-2"></i> Mi Perfil
+                            </a>
+                            <a href="#" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100 dark:hover:bg-slate-700">
+                                <i class="fas fa-cog mr-2"></i> Configuración
+                            </a>
+                            <a href="#" id="logoutButton" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100 dark:hover:bg-slate-700">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Cerrar Sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- Main content area -->
+            <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50 dark:bg-slate-900 main-content">
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view-content">
+                    <!-- Quick stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 mr-4">
+                                    <i class="fas fa-car text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400">Vehículos Totales</p>
+                                    <h3 class="text-2xl font-bold">15</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 mr-4">
+                                    <i class="fas fa-users text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400">Conductores Activos</p>
+                                    <h3 class="text-2xl font-bold">12</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-600 dark:text-yellow-400 mr-4">
+                                    <i class="fas fa-file-invoice-dollar text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400">Cuentas Pendientes</p>
+                                    <h3 class="text-2xl font-bold">3</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 mr-4">
+                                    <i class="fas fa-exclamation-circle text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400">Alertas de Mantenimiento</p>
+                                    <h3 class="text-2xl font-bold">2</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Recent activity and alerts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- Recent activity -->
+                        <div class="col-span-1 lg:col-span-2">
+                            <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                                <div class="px-6 py-4 border-b dark:border-slate-700">
+                                    <h3 class="font-semibold text-lg">Actividad Reciente</h3>
+                                </div>
+                                <div class="divide-y dark:divide-slate-700">
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 mr-3">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Conductor1 envió solicitud de deducción.</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Hace 15 minutos</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center text-yellow-600 dark:text-yellow-400 mr-3">
+                                                <i class="fas fa-car"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Vehículo ABC-123 requiere cambio de aceite.</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Hace 1 hora</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-600 dark:text-green-400 mr-3">
+                                                <i class="fas fa-user-tag"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Nueva asignación: Conductor2 a Vehículo XYZ-789.</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Hace 3 horas</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-6 py-3 border-t dark:border-slate-700 text-center">
+                                    <a href="#" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">Ver toda la actividad</a>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Alerts -->
+                        <div class="col-span-1">
+                            <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                                <div class="px-6 py-4 border-b dark:border-slate-700">
+                                    <h3 class="font-semibold text-lg">Alertas y Notificaciones</h3>
+                                </div>
+                                <div class="divide-y dark:divide-slate-700">
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center text-red-600 dark:text-red-400 mr-3">
+                                                <i class="fas fa-exclamation"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Vehículo ABC-123: Mantenimiento urgente (frenos).</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Alta</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center text-yellow-600 dark:text-yellow-400 mr-3">
+                                                <i class="fas fa-clock"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Vehículo XYZ-789: Próximo servicio (cambio de aceite).</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Media</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 hover:bg-gray-50 dark:hover:bg-slate-800">
+                                        <div class="flex items-start">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 mr-3">
+                                                <i class="fas fa-file-alt"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium">Nueva solicitud de deducción de Conductor1.</p>
+                                                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Requiere revisión</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-6 py-3 border-t dark:border-slate-700 text-center">
+                                    <a href="#" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">Ver todas las alertas</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Vehicle maintenance -->
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden mb-6">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Mantenimiento por Vehículo</h3>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-medium text-gray-700 dark:text-slate-300 mb-3">Detalles de Mantenimiento</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+                                <div class="bg-gray-100 dark:bg-slate-800 rounded-lg p-3 text-center">
+                                    <i class="fas fa-check-circle text-green-500 dark:text-green-400 mb-1"></i>
+                                    <p class="text-xs">Verificación Vehicular</p>
+                                </div>
+                                <div class="bg-gray-100 dark:bg-slate-800 rounded-lg p-3 text-center">
+                                    <i class="fas fa-check-circle text-green-500 dark:text-green-400 mb-1"></i>
+                                    <p class="text-xs">Seguro Obligatorio</p>
+                                </div>
+                                <div class="bg-yellow-100 dark:bg-yellow-900 rounded-lg p-3 text-center">
+                                    <i class="fas fa-clock text-yellow-500 dark:text-yellow-400 mb-1"></i>
+                                    <p class="text-xs">Cambio de Aceite</p>
+                                </div>
+                                <div class="bg-gray-100 dark:bg-slate-800 rounded-lg p-3 text-center">
+                                    <i class="fas fa-check-circle text-green-500 dark:text-green-400 mb-1"></i>
+                                    <p class="text-xs">Filtro de Aire</p>
+                                </div>
+                                <div class="bg-red-100 dark:bg-red-900 rounded-lg p-3 text-center">
+                                    <i class="fas fa-exclamation-circle text-red-500 dark:text-red-400 mb-1"></i>
+                                    <p class="text-xs">Revisión de Frenos</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                    <thead class="bg-gray-50 dark:bg-slate-800">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Placas</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Conductor</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Fianza</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Cuota Semanal</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Último Servicio</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Alertas</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="font-medium">ABC-123</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Juan Pérez</div>
+                                                        <div class="text-sm text-gray-500 dark:text-slate-400">juan.perez@example.com</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    $5,000
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $1,200
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                15/05/2023
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300">
+                                                    Urgente
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="font-medium">XYZ-789</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Carlos López</div>
+                                                        <div class="text-sm text-gray-500 dark:text-slate-400">carlos.lopez@example.com</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    $4,500
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $1,100
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                22/05/2023
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300">
+                                                    Próximo
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Drivers and weekly accounts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Drivers -->
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                            <div class="px-6 py-4 border-b dark:border-slate-700">
+                                <h3 class="font-semibold text-lg">Gestión de Conductores</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="table-responsive">
+                                    <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                        <thead class="bg-gray-50 dark:bg-slate-800">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Nombre</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Usuario</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Vehículo</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10">
+                                                            <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="">
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Juan Pérez</div>
+                                                            <div class="text-sm text-gray-500 dark:text-slate-400">+52 55 1234 5678</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    juan.perez
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
+                                                        ABC-123
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                        Activo
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                    <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10">
+                                                            <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Carlos López</div>
+                                                            <div class="text-sm text-gray-500 dark:text-slate-400">+52 55 9876 5432</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    carlos.lopez
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
+                                                        XYZ-789
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                        Activo
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                    <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Weekly accounts -->
+                        <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                            <div class="px-6 py-4 border-b dark:border-slate-700">
+                                <h3 class="font-semibold text-lg">Cuentas Semanales</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="table-responsive">
+                                    <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                        <thead class="bg-gray-50 dark:bg-slate-800">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Conductor</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Período</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Monto Base</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Deducciones</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10">
+                                                            <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="">
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Juan Pérez</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    22-28 Mayo
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    $1,200
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    $150
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300">
+                                                        Pendiente
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                    <a href="#" class="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300"><i class="fas fa-check"></i></a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10">
+                                                            <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Carlos López</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    22-28 Mayo
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    $1,100
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                    $75
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                        Aprobada
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                    <a href="#" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"><i class="fas fa-times"></i></a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Vehículos View -->
+                <div id="vehiculos-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Gestión de Vehículos</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h4 class="font-medium text-gray-700 dark:text-slate-300">Lista de Vehículos</h4>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-plus mr-2"></i> Agregar Vehículo
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                    <thead class="bg-gray-50 dark:bg-slate-800">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Foto</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Placas</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Marca/Modelo</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Conductor</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Póliza Seguro</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <img class="h-10 w-10 rounded-full object-cover" src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo ABC-123">
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="font-medium">ABC-123</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Toyota Corolla</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-500 dark:text-slate-400">Juan Pérez</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium">POL-2023-001</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Activo
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300 mr-3"><i class="fas fa-edit"></i></a>
+                                                <a href="#" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"><i class="fas fa-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <img class="h-10 w-10 rounded-full object-cover" src="https://images.unsplash.com/photo-1549399542-7e7f8c7a4c6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo XYZ-789">
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="font-medium">XYZ-789</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Nissan Versa</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-500 dark:text-slate-400">Carlos López</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium">POL-2023-002</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300">
+                                                    Mantenimiento
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300 mr-3"><i class="fas fa-edit"></i></a>
+                                                <a href="#" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"><i class="fas fa-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Conductores View -->
+                <div id="conductores-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Gestión de Conductores</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h4 class="font-medium text-gray-700 dark:text-slate-300">Lista de Conductores</h4>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-plus mr-2"></i> Agregar Conductor
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                    <thead class="bg-gray-50 dark:bg-slate-800">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Nombre</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Usuario</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Vehículo</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Juan Pérez</div>
+                                                        <div class="text-sm text-gray-500 dark:text-slate-400">+52 55 1234 5678</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                juan.perez
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
+                                                    ABC-123
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Activo
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Carlos López</div>
+                                                        <div class="text-sm text-gray-500 dark:text-slate-400">+52 55 9876 5432</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                carlos.lopez
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
+                                                    XYZ-789
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Activo
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"><i class="fas fa-edit"></i></a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cuentas Semanales View -->
+                <div id="cuentas-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Cuentas Semanales</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h4 class="font-medium text-gray-700 dark:text-slate-300">Lista de Cuentas</h4>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-plus mr-2"></i> Nueva Cuenta
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                    <thead class="bg-gray-50 dark:bg-slate-800">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Conductor</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Período</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Monto Base</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Deducciones</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Adeudo</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Juan Pérez</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                22-28 Mayo
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $1,200
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $150
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $0
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300">
+                                                    Pendiente
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300"><i class="fas fa-check"></i></a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Carlos López</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                22-28 Mayo
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $1,100
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $75
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $100
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Aprobada
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"><i class="fas fa-eye"></i></a>
+                                                <a href="#" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"><i class="fas fa-times"></i></a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Notificaciones View -->
+                <div id="notificaciones-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Notificaciones</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="p-4 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-750">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center text-red-600 dark:text-red-400 mr-3">
+                                            <i class="fas fa-exclamation"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Vehículo ABC-123: Mantenimiento urgente (frenos).</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Alta • Hace 15 minutos</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-750">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center text-yellow-600 dark:text-yellow-400 mr-3">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Vehículo XYZ-789: Próximo servicio (cambio de aceite).</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Prioridad: Media • Hace 1 hora</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-750">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 mr-3">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium">Nueva solicitud de deducción de Conductor1.</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Requiere revisión • Hace 3 horas</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Alertas Programadas View -->
+                <div id="alertas-view" class="view-content hidden">
+                     <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Alertas Programadas</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="font-medium">Mantenimiento</h4>
+                                        <span class="text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300 px-2 py-1 rounded">7 días</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400 mb-3">Cambio de aceite para vehículos activos</p>
+                                    <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm">
+                                        Configurar
+                                    </button>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="font-medium">Seguros</h4>
+                                        <span class="text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300 px-2 py-1 rounded">30 días</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400 mb-3">Renovación de seguros vehiculares</p>
+                                    <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm">
+                                        Configurar
+                                    </button>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="font-medium">Verificaciones</h4>
+                                        <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 px-2 py-1 rounded">90 días</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 dark:text-slate-400 mb-3">Verificación vehicular obligatoria</p>
+                                    <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm">
+                                        Configurar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mi Vehículo View -->
+                <div id="mi-vehiculo-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Mi Vehículo</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-1">
+                                    <div class="rounded-lg p-6 text-center">
+                                        <div class="inline-block mb-4">
+                                            <img class="h-24 w-24 rounded-full object-cover mx-auto" src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Mi Vehículo">
+                                        </div>
+                                        <h4 class="font-medium text-lg mb-2">Toyota Corolla</h4>
+                                        <p class="text-gray-500 dark:text-slate-400 mb-4">Placas: ABC-123</p>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-500 dark:text-slate-400">Estado:</span>
+                                                <span class="text-green-600 dark:text-green-400">Activo</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-500 dark:text-slate-400">Asignado desde:</span>
+                                                <span class="text-gray-900 dark:text-slate-300">15/01/2023</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <h4 class="font-medium text-gray-900 dark:text-slate-300 mb-4">Información del Vehículo</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                            <p class="text-gray-500 dark:text-slate-400 text-sm">Marca</p>
+                                            <p class="font-medium">Toyota</p>
+                                        </div>
+                                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                            <p class="text-gray-500 dark:text-slate-400 text-sm">Modelo</p>
+                                            <p class="font-medium">Corolla</p>
+                                        </div>
+                                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                            <p class="text-gray-500 dark:text-slate-400 text-sm">Año</p>
+                                            <p class="font-medium">2020</p>
+                                        </div>
+                                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                                            <p class="text-gray-500 dark:text-slate-400 text-sm">Color</p>
+                                            <p class="font-medium">Blanco</p>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-medium text-gray-900 dark:text-slate-300 mb-4">Mantenimiento Reciente</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-slate-800 rounded-lg">
+                                            <div>
+                                                <p class="font-medium">Cambio de aceite</p>
+                                                <p class="text-sm text-gray-500 dark:text-slate-400">15/05/2023</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 text-xs rounded-full">Completado</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-slate-800 rounded-lg">
+                                            <div>
+                                                <p class="font-medium">Revisión de frenos</p>
+                                                <p class="text-sm text-gray-500 dark:text-slate-400">Próximo: 15/11/2023</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300 text-xs rounded-full">Programado</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mi Cuenta Semanal View -->
+                <div id="mi-cuenta-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Mi Cuenta Semanal</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-6">
+                                    <p class="text-gray-500 dark:text-slate-400 text-sm">Monto Base</p>
+                                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">$1,200</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-6">
+                                    <p class="text-gray-500 dark:text-slate-400 text-sm">Deducciones</p>
+                                    <p class="text-2xl font-bold text-red-600 dark:text-red-400">$150</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-6">
+                                    <p class="text-gray-500 dark:text-slate-400 text-sm">Adeudo</p>
+                                    <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">$0</p>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-8 mb-6 text-center">
+                                <p class="text-gray-500 dark:text-slate-400 text-sm">Total a Pagar</p>
+                                <p class="text-4xl font-bold text-blue-600 dark:text-blue-400 mt-2">$1,050</p>
+                            </div>
+                            <h4 class="font-medium text-gray-900 dark:text-slate-300 mb-4">Detalle de Deducciones</h4>
+                            <div class="table-responsive mb-6">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                                    <thead class="bg-gray-50 dark:bg-slate-800">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Concepto</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Monto</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Fecha</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Combustible</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $80
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                25/05/2023
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Aprobada
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Peaje</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $30
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                26/05/2023
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
+                                                    Aprobada
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-slate-200">Estacionamiento</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                $40
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
+                                                27/05/2023
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300">
+                                                    Pendiente
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="flex justify-end">
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-plus mr-2"></i> Solicitar Deducción
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Generar Reportes View -->
+                <div id="reportes-view" class="view-content hidden">
+                    <div class="card bg-white dark:bg-slate-800 rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b dark:border-slate-700">
+                            <h3 class="font-semibold text-lg">Generar Reportes</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700">
+                                    <i class="fas fa-car text-2xl text-blue-600 dark:text-blue-400 mb-2"></i>
+                                    <p class="font-medium">Vehículos</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700">
+                                    <i class="fas fa-users text-2xl text-green-600 dark:text-green-400 mb-2"></i>
+                                    <p class="font-medium">Conductores</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700">
+                                    <i class="fas fa-wrench text-2xl text-yellow-600 dark:text-yellow-400 mb-2"></i>
+                                    <p class="font-medium">Mantenimientos</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700">
+                                    <i class="fas fa-file-invoice-dollar text-2xl text-red-600 dark:text-red-400 mb-2"></i>
+                                    <p class="font-medium">Cuentas Semanales</p>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-slate-800 rounded-lg p-6">
+                                <h4 class="font-medium text-gray-900 dark:text-slate-300 mb-4">Opciones de Exportación</h4>
+                                <div class="flex flex-wrap gap-3">
+                                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                        <i class="fas fa-file-pdf mr-2"></i> PDF
+                                    </button>
+                                    <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                        <i class="fas fa-file-excel mr-2"></i> Excel
+                                    </button>
+                                    <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                        <i class="fas fa-file-image mr-2"></i> Imagen
+                                    </button>
+                                    <button class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                        <i class="fas fa-file-csv mr-2"></i> CSV
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="scripts.js"></script>
+</body>
+</html>
